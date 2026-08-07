@@ -70,8 +70,33 @@ art (no actual Frieren artwork).
 
 ## Environment (verified facts)
 
-- **OS:** Pop!_OS 24.04. **Tablet input requires the XFCE/X11 session** (COSMIC/Wayland does
-  not route pen input). XP-Pen Deco Pro MW, configured via tablet-tool + xsetwacom.
+- **OS:** Pop!_OS 24.04, NVIDIA RTX 3070. Two sessions at the greeter: **COSMIC (Wayland)**
+  and **XFCE (X11)**.
+- **We work in COSMIC.** (Decided 2026-08-07.) An older note said COSMIC "does not route pen
+  input" — **that is no longer true** and should not be repeated. Verified in a live COSMIC
+  session on 2026-08-07:
+  - `cosmic-comp` implements `zwp_tablet_manager_v2` (+ pad/ring/strip/dial).
+  - XWayland exposes the pen with **Abs Pressure (0–65535)** and **Abs Tilt X/Y**, so the
+    Krita flatpak (which has only the `x11` socket → runs on XWayland) gets pen, pressure,
+    and tilt.
+- **What COSMIC still does NOT give us:**
+  - `xsetwacom` refuses to run under Wayland — so the whole X11 config layer (pressure
+    curve, pen→monitor mapping, button mapping) is unavailable. Use **Krita's own** tablet
+    pressure curve instead (Settings ▸ Configure Krita ▸ Tablet).
+  - The **pad (8 express keys + dial) is not forwarded to X11 apps** — XWayland proxies only
+    stylus/eraser/cursor. Shortcuts need the uinput app below.
+  - **No tablet UI in COSMIC Settings yet** (no tablet keys in
+    `~/.config/cosmic/com.system76.CosmicComp/v1/`). With **4 connected outputs**, pen→
+    monitor mapping is the one genuinely unsolved piece — needs an empirical test.
+- **The shortcut path that works here (verified 2026-08-07, no root needed):** read the pad
+  with `evdev` (`UGTABLET Deco Pro MW Pad`, `/dev/input/event24`, 8 keys + `EV_REL` dial) and
+  send keystrokes through a **`uinput` virtual keyboard** — `/dev/uinput` is `crw-rw-rw-`, and
+  a `python-evdev` `UInput` device registers with the kernel as `Handlers=kbd`, which is what
+  libinput/cosmic-comp enumerate. **Do NOT use `xdotool`** (X11-only). This replaces
+  tablet-tool's original xdotool design and works in *both* sessions.
+- **Freezes:** the freeze is the **Claude Desktop Electron app** + NVIDIA, not a session
+  problem — already worked around in `~/bin/claude-launch.sh` (ANGLE/SwiftShader). The
+  `claude` **CLI has no Electron and no freeze risk**; prefer it for drawing sessions.
 - **Krita 5.3.2** and **OpenToonz 1.7.1** installed as flatpaks
   (`flatpak run org.kde.krita`, `flatpak run io.github.OpenToonz`).
 - Sibling repos live in `~/Projects/`.

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Atelier — Study Ledger</title>
+<style>
+  :root{
+    --bg:#101316; --panel:#171c21; --panel2:#1c2329; --line:#2a333c;
+    --ink:#eaeff3; --muted:#a7b4bf; --faint:#75828e;
+    --accent:#4a8fae; --done:#3fbf7f; --current:#e0a72e; --todo:#47525c;
+    --shadow:0 1px 0 rgba(255,255,255,.03),0 8px 24px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme:light){
+    :root{
+      --bg:#f4f6f7; --panel:#ffffff; --panel2:#f7fafb; --line:#dde5e9;
+      --ink:#1d2429; --muted:#5f6c76; --faint:#8b98a2;
+      --accent:#33768f; --done:#1f9d63; --current:#c9820a; --todo:#ccd6dc;
+      --shadow:0 1px 0 rgba(0,0,0,.02),0 8px 24px rgba(20,40,50,.08);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+
+  /* ---------- tab chrome (shared shell) ---------- */
+  .tabbar{position:sticky;top:0;z-index:10;display:flex;gap:6px;justify-content:center;
+    padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .tabbtn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font:600 13.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding:9px 16px;border-radius:99px;cursor:pointer;letter-spacing:.01em}
+  .tabbtn:hover{color:var(--ink)}
+  .tabbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tabpanel{display:none}
+  .tabpanel.active{display:block}
+
+  /* ---------- Progress tab ---------- */
+  #tab-progress{padding:32px 20px 80px}
+  .wrap{max-width:860px;margin:0 auto}
+  header{margin-bottom:8px}
+  h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .meta{color:var(--faint);font-size:12.5px;margin-top:10px}
+  .bar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;
+    border:1px solid var(--line);margin:18px 0 6px}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--done));
+    border-radius:99px;transition:width .4s ease}
+  .barlabel{color:var(--muted);font-size:12.5px;margin-bottom:26px}
+  .m{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
+  .m.active{border-color:color-mix(in srgb,var(--current) 55%,var(--line))}
+  .mhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .mid{font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.08em}
+  .mtitle{font-size:17px;font-weight:650;margin:0;letter-spacing:-.01em}
+  .mgoal{color:var(--muted);font-size:13.5px;margin:4px 0 12px}
+  .mcount{color:var(--faint);font-size:12px;margin-left:auto}
+  ul.lessons{list-style:none;margin:0;padding:0}
+  ul.lessons li{display:flex;align-items:flex-start;gap:11px;padding:8px 10px;border-radius:9px}
+  ul.lessons li.current{background:color-mix(in srgb,var(--current) 12%,transparent)}
+  .dot{flex:0 0 auto;width:18px;height:18px;border-radius:50%;margin-top:2px;
+    border:2px solid var(--todo);position:relative}
+  .done .dot{background:var(--done);border-color:var(--done)}
+  .done .dot::after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:8px;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .current .dot{border-color:var(--current);background:color-mix(in srgb,var(--current) 25%,transparent)}
+  .current .dot::after{content:"";position:absolute;left:4px;top:4px;width:6px;height:6px;
+    border-radius:50%;background:var(--current)}
+  .lz{flex:1 1 auto;min-width:0}
+  .lid{font-variant-numeric:tabular-nums;color:var(--faint);font-size:12.5px;
+    margin-right:7px;font-weight:600}
+  .ltitle{font-size:14.5px}
+  .done .ltitle{color:var(--muted)}
+  .lnote{color:var(--faint);font-size:12.5px;margin-top:2px;font-style:italic}
+  .pill{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-top:1px}
+  .current .pill{background:var(--current);color:#1a1206}
+  .done .pill{background:color-mix(in srgb,var(--done) 20%,transparent);color:var(--done)}
+  .todo .pill{background:var(--panel2);color:var(--faint);border:1px solid var(--line)}
+  footer{color:var(--faint);font-size:12px;margin-top:34px;text-align:center;line-height:1.7}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;
+    padding:1px 5px;font-size:12.5px}
+
+  /* ---------- Grimoire tab — its own committed look (aged parchment), ---------- */
+  /* ---------- independent of the app shell's light/dark theme.        ---------- */
+  #tab-grimoire{
+    --parch:#e9dbb8; --parch2:#f1e6c8; --edge:#8a6d43;
+    --ink2:#3b2b20; --ink2-soft:#5c4632; --accent2:#7a3b2e; --gold:#93712f;
+    background:
+      radial-gradient(ellipse at top left, rgba(255,255,255,.30), transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(0,0,0,.12), transparent 55%),
+      var(--parch);
+    color:var(--ink2);
+    font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;
+    padding:40px 16px 90px;
+    min-height:100vh;
+  }
+  .book{max-width:760px;margin:0 auto;background:var(--parch2);
+    border:1px solid var(--edge);border-radius:4px;
+    box-shadow:0 2px 0 rgba(0,0,0,.06), 0 24px 48px rgba(50,35,15,.30);
+    padding:20px 28px 44px}
+  @media (min-width:640px){ .book{padding:44px 56px 56px} }
+  .gtitle{font-size:26px;text-align:center;letter-spacing:.05em;margin:6px 0 4px;
+    color:var(--accent2);font-variant:small-caps}
+  .gsub{text-align:center;color:var(--ink2-soft);font-style:italic;margin:0 0 6px;font-size:14px}
+  .quill{display:block;margin:0 auto 6px;color:var(--accent2)}
+  .divider{display:flex;align-items:center;gap:14px;margin:30px 0;color:var(--gold)}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--edge);opacity:.6}
+  .sigil{flex:0 0 auto;opacity:.85}
+  .chapter h2{font-size:20px;color:var(--accent2);border-bottom:1px solid var(--edge);
+    padding-bottom:7px;margin:0 0 2px;font-weight:600}
+  .chnum{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:2px}
+  .chgoal{color:var(--ink2-soft);font-style:italic;font-size:13.5px;margin:8px 0 16px}
+  .chapter h3{font-size:14.5px;color:var(--ink2-soft);margin:18px 0 7px;
+    font-variant:small-caps;letter-spacing:.04em;border-bottom:1px dotted var(--edge);
+    padding-bottom:3px}
+  .chapter ul{margin:0 0 6px;padding-left:22px}
+  .chapter li{margin:6px 0;line-height:1.6;font-size:14px}
+  .book code{background:rgba(122,59,46,.08);border:1px solid rgba(138,109,67,.4);
+    border-radius:4px;padding:1px 5px;font-size:12.5px;color:var(--accent2)}
+  .toc{list-style:none;padding:0;margin:0 0 4px;display:grid;gap:6px}
+  .toc a{color:var(--ink2);text-decoration:none;font-size:14px;display:flex;gap:8px}
+  .toc a:hover{color:var(--accent2)}
+  .toc .chnum{margin:0;min-width:110px}
+  .unwritten{font-style:italic;color:var(--ink2-soft);font-size:13.5px}
+  .footnote{margin-top:36px;text-align:center;font-style:italic;color:var(--ink2-soft);font-size:13px;
+    line-height:1.7}
+</style>
+</head>
+<body>
+
+<div class="tabbar">
+  <button class="tabbtn active" data-tab="progress">🎨 Progress</button>
+  <button class="tabbtn" data-tab="grimoire">📜 Grimoire</button>
+</div>
+
+<main id="tab-progress" class="tabpanel active">
+<div class="wrap">
+  <header>
+    <h1>🎨 The Atelier — Study Ledger</h1>
+    <p class="sub">Learning to draw — fundamentals, real-person likeness, the anime translation, and
+      animation-ready character work. Star capstone: Jessica Henwick as Frieren.</p>
+    <p class="meta" id="meta"></p>
+  </header>
+  <div class="bar"><i id="fill"></i></div>
+  <p class="barlabel" id="barlabel"></p>
+  <div id="milestones"></div>
+  <footer>
+    Open this file in your browser to see progress. Claude updates the
+    <code>LEDGER</code> data block below as you finish each lesson.<br>
+    The warmup ritual (0.3) and the 50% rule don't appear here — they're forever.
+  </footer>
+</div>
+</main>
+
+<main id="tab-grimoire" class="tabpanel">
+<div class="book">
+  <svg class="quill" width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M9 31 L27 9 L31 13 L13 35 L8 36 Z" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/>
+    <path d="M27 9 L31 13" stroke="currentColor" stroke-width="1.3"/>
+    <path d="M24.5 12 L28 15.5" stroke="currentColor" stroke-width=".8" opacity=".55"/>
+    <path d="M9 31 L13 35" stroke="currentColor" stroke-width=".8" opacity=".55"/>
+  </svg>
+  <h1 class="gtitle">The Apprentice's Grimoire</h1>
+  <p class="gsub">Every way of seeing and every rule of construction, kept in the Atelier's own hand</p>
+
+  <div class="divider">
+    <svg class="sigil" width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="11.5" stroke="currentColor" stroke-width="1"/>
+      <path d="M14 2.5 L14 25.5 M2.5 14 L25.5 14" stroke="currentColor" stroke-width=".7" opacity=".7"/>
+      <ellipse cx="14" cy="14" rx="11.5" ry="4.4" stroke="currentColor" stroke-width=".7" opacity=".7"/>
+    </svg>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#ch1"><span class="chnum">Chapter I</span> The Studio — the Rules of the Atelier</a></li>
+    <li><a href="#ch2"><span class="chnum">Chapter II</span> Learning to See</a></li>
+    <li><a href="#ch3"><span class="chnum">Chapter III</span> The Head, Built from Nothing</a></li>
+    <li><a href="#ch4"><span class="chnum">Chapter IV</span> The Likeness</a></li>
+    <li><a href="#ch5"><span class="chnum">Chapter V</span> The Translation — Photo to Anime</a></li>
+    <li><a href="#ch6"><span class="chnum">Chapter VI</span> The Body</a></li>
+    <li><a href="#ch7"><span class="chnum">Chapter VII</span> Drawing for Animation</a></li>
+    <li><a href="#ch8"><span class="chnum">Chapter VIII</span> The Drill Machine</a></li>
+  </ul>
+
+  <div class="divider">
+    <svg class="sigil" width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="11.5" stroke="currentColor" stroke-width="1"/>
+      <path d="M14 2.5 L14 25.5 M2.5 14 L25.5 14" stroke="currentColor" stroke-width=".7" opacity=".7"/>
+      <ellipse cx="14" cy="14" rx="11.5" ry="4.4" stroke="currentColor" stroke-width=".7" opacity=".7"/>
+    </svg>
+  </div>
+
+  <section class="chapter" id="ch1">
+    <span class="chnum">Chapter I</span>
+    <h2>The Studio — the Rules of the Atelier</h2>
+    <p class="chgoal">Milestone 0 — how this practice works, and the vocabulary every later chapter assumes.</p>
+
+    <h3>The loop</h3>
+    <ul>
+      <li><b>Draw → save → check in → review.</b> Work a lesson; save the pages to
+        <code>progress/milestone-N/N.M-name.png</code> (Krita export or a phone photo of paper —
+        both legal); say <b>"done with N.M"</b>. Claude reads the actual image next to the actual
+        reference and names the fix. Then the ledger ticks and this book grows a page.</li>
+      <li><b>Claude never draws for you.</b> Teaching, diagrams of ideas, reviews, corrections — yes.
+        The drawing — never. The picture existing was never the point; the hand learning is.</li>
+      <li><b>Bad drawings are data.</b> The 0.1 before-portrait is the baseline the whole journey is
+        measured against. It is supposed to be bad; that's what makes the 4.4 after-portrait mean
+        something.</li>
+    </ul>
+
+    <h3>The laws of reference</h3>
+    <ul>
+      <li><b>Copyrighted images never enter the repo.</b> Actor photos and show stills live in
+        <code>references/</code>, which git ignores. Your own drawings live in <code>progress/</code>
+        and are committed — they're the record.</li>
+      <li><b>Reference is not tracing.</b> We measure and construct <i>from</i> references. The one
+        sanctioned overlay is a <i>diagnostic</i>, after drawing, never a stencil (Lesson 3.5).</li>
+      <li><b>Studies vs. shipped assets.</b> Copying to learn (master copies, style studies) is
+        ancient and honorable practice-work. Anything that ships to the D&amp;D table or the
+        animation desk is original — inspired by, never copied.</li>
+    </ul>
+
+    <h3>The daily ritual &amp; the 50% rule</h3>
+    <ul>
+      <li><b>The warmup page</b> (~5 min, before anything): rows of ghosted straight lines between
+        dots, ellipses inside guide rails, C- and S-curves, circles both directions. One confident
+        stroke each, drawn <b>from the shoulder</b>. <b>Ghosting</b> = rehearsing the stroke in the
+        air before touching down.</li>
+      <li><b>The 50% rule</b> (Drawabox's, adopted whole): at most half of drawing time goes to
+        lessons; the other half is drawing for fun — unreviewed, ungraded, mandatory. The fun half
+        is not a reward for the work half; it <i>is</i> half the work.</li>
+      <li><b>Speed before accuracy:</b> a fast wobbly line beats a slow hairy one — accuracy follows
+        confidence, never the reverse.</li>
+    </ul>
+
+    <h3>The practice canvas</h3>
+    <ul>
+      <li>Krita template, three layers: <code>ref</code> (locked, beside — never under — the drawing),
+        <code>construction</code> (light blue/red, ~40% opacity — the digital non-photo pencil), and
+        <code>clean</code> (black ink) on top.</li>
+      <li><b>Export with construction visible</b> — reviews read the scaffolding, because that's
+        where proportion and likeness problems actually live.</li>
+      <li>A <code>.kra</code> is secretly a zip carrying a <code>mergedimage.png</code> — reviewable
+        in a pinch, but the exported PNG is the standard artifact.</li>
+    </ul>
+  </section>
+
+  <div class="divider">
+    <svg class="sigil" width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="11.5" stroke="currentColor" stroke-width="1"/>
+      <path d="M14 2.5 L14 25.5 M2.5 14 L25.5 14" stroke="currentColor" stroke-width=".7" opacity=".7"/>
+      <ellipse cx="14" cy="14" rx="11.5" ry="4.4" stroke="currentColor" stroke-width=".7" opacity=".7"/>
+    </svg>
+  </div>
+
+  <p class="unwritten" style="text-align:center">
+    Chapters II through VIII are pages yet unwritten — they fill in as the lessons are lived,<br>
+    including every question you ask along the way.
+  </p>
+
+  <p class="footnote">
+    Ask Claude to explain any entry further, or to quiz you on a chapter whenever you want a
+    check on retention.
+  </p>
+</div>
+</main>
+
+<script>
+/* ============================================================================
+   LEDGER — the single source of truth for progress.
+   Claude edits ONLY this block (small diffs = cheap updates). Then reload.
+   status per lesson: "done" | "current" | "todo"
+   ==========================================================================*/
+const LEDGER = {
+  updated: "2026-08-06",
+  now: "Lesson 0.1 — How this works: the draw → check-in → grimoire loop",
+  milestones: [
+    { id:"M0", title:"The Studio",
+      goal:"Open the atelier — the check-in loop, the reference protocol, the warmup ritual, the practice canvas.",
+      lessons:[
+        { id:"0.1", title:"How this works — the draw → check-in → grimoire loop", status:"current" },
+        { id:"0.2", title:"References done right — gathering the crew", status:"todo" },
+        { id:"0.3", title:"The warmup ritual (and the 50% rule)", status:"todo" },
+        { id:"0.4", title:"The practice canvas — Krita template and export path", status:"todo" },
+      ]},
+    { id:"M1", title:"Learning to See",
+      goal:"Accuracy before style — seeing past symbols, so every later drawing is checkable.",
+      lessons:[
+        { id:"1.1", title:"Symbols vs. seeing — the upside-down drawing", status:"todo" },
+        { id:"1.2", title:"Negative space — draw the holes", status:"todo" },
+        { id:"1.3", title:"Sighting — the pencil is a ruler and a protractor", status:"todo" },
+        { id:"1.4", title:"Value — five steps of gray and one honest egg", status:"todo" },
+        { id:"1.5", title:"The master copy — copy, compare, correct", status:"todo" },
+      ]},
+    { id:"M2", title:"The Head",
+      goal:"The Loomis head from any angle — construction, planes, every feature, hair, expression.",
+      lessons:[
+        { id:"2.1", title:"The Loomis ball — a head from three ideas", status:"todo" },
+        { id:"2.2", title:"Turning the head — the ¾ view and the tilts", status:"todo" },
+        { id:"2.3", title:"Planes of the head — where the light lands", status:"todo" },
+        { id:"2.4", title:"Eyes & brows — a ball in a socket, a lid that wraps", status:"todo" },
+        { id:"2.5", title:"Nose & ears — a wedge and a question mark", status:"todo" },
+        { id:"2.6", title:"Mouth & jaw — lips on a barrel", status:"todo" },
+        { id:"2.7", title:"Hair as shapes — the mass, the hairline, the flow", status:"todo" },
+        { id:"2.8", title:"Expressions — the face is a system of pulls", status:"todo" },
+      ]},
+    { id:"M3", title:"Likeness",
+      goal:"A real person on paper — the five-pass method, proven on Jessica Henwick and one more crew member.",
+      lessons:[
+        { id:"3.1", title:"What makes a likeness — drawing the difference", status:"todo" },
+        { id:"3.2", title:"The reference sheet — aligning the evidence", status:"todo" },
+        { id:"3.3", title:"The measured portrait — front view, all five passes", status:"todo" },
+        { id:"3.4", title:"The ¾ portrait — likeness that survives rotation", status:"todo" },
+        { id:"3.5", title:"Likeness triage — the audit loop", status:"todo" },
+        { id:"3.6", title:"A second face — prove the method transfers", status:"todo" },
+      ]},
+    { id:"M4", title:"Style — Photo to Anime",
+      goal:"The Frieren grammar, extracted and applied — ending in the piece this project was founded on.",
+      lessons:[
+        { id:"4.1", title:"The Frieren style study — learning a face-grammar", status:"todo" },
+        { id:"4.2", title:"What survives stylization — the identity ledger", status:"todo" },
+        { id:"4.3", title:"The translation method, start to finish", status:"todo" },
+        { id:"4.4", title:"⭐ Capstone — Jessica Henwick as Frieren", status:"todo" },
+        { id:"4.5", title:"The crew goes anime — production mode", status:"todo" },
+      ]},
+    { id:"M5", title:"The Body",
+      goal:"Enough figure to pose a character — proportions, the mannequin, hands, folds, a full character.",
+      lessons:[
+        { id:"5.1", title:"Proportions — the figure is eight heads (except when it isn't)", status:"todo" },
+        { id:"5.2", title:"The mannequin — gesture first, volumes second", status:"todo" },
+        { id:"5.3", title:"Hands — the mitten method", status:"todo" },
+        { id:"5.4", title:"Clothes & folds — fabric obeys rules", status:"todo" },
+        { id:"5.5", title:"The full character — one crew member, head to toe", status:"todo" },
+      ]},
+    { id:"M6", title:"Drawing for Animation",
+      goal:"On-model, repeatable, in motion — the documents the animation desk and the D&D table consume.",
+      lessons:[
+        { id:"6.1", title:"On-model — the same character, ten times", status:"todo" },
+        { id:"6.2", title:"The model sheet — the character's constitution", status:"todo" },
+        { id:"6.3", title:"The expression sheet — the face's range, on-model", status:"todo" },
+        { id:"6.4", title:"Key poses — drawings that tell the story alone", status:"todo" },
+        { id:"6.5", title:"The hand-off — your art ships to the other projects 🎓", status:"todo" },
+      ]},
+    { id:"M7", title:"The Drill Machine",
+      goal:"Optional, parallel from M1 on — a practice app you write yourself, in the tablet-tool tradition.",
+      lessons:[
+        { id:"7.1", title:"Design the tool — what a practice app is (and isn't)", status:"todo", note:"optional track — runnable alongside M1+" },
+        { id:"7.2", title:"The gesture timer — your references, on a clock", status:"todo" },
+        { id:"7.3", title:"The line judge — your stroke as data", status:"todo" },
+        { id:"7.4", title:"The ellipse judge & the practice log", status:"todo" },
+      ]},
+  ]
+};
+/* ==========================  end editable block  ========================== */
+
+(function render(){
+  const all = LEDGER.milestones.flatMap(m => m.lessons);
+  const done = all.filter(l => l.status === "done").length;
+  const pct = Math.round(done / all.length * 100);
+
+  document.getElementById("meta").innerHTML =
+    "Now: <b>" + LEDGER.now + "</b> &nbsp;·&nbsp; updated " + LEDGER.updated;
+  document.getElementById("fill").style.width = pct + "%";
+  document.getElementById("barlabel").textContent =
+    done + " of " + all.length + " lessons complete (" + pct + "%)";
+
+  const STATUS = { done:"Done", current:"Now", todo:"To do" };
+  const host = document.getElementById("milestones");
+  for (const m of LEDGER.milestones){
+    const md = m.lessons.filter(l => l.status === "done").length;
+    const active = m.lessons.some(l => l.status === "current");
+    const el = document.createElement("section");
+    el.className = "m" + (active ? " active" : "");
+    el.innerHTML =
+      '<div class="mhead"><span class="mid">' + m.id + '</span>' +
+      '<h2 class="mtitle">' + m.title + '</h2>' +
+      '<span class="mcount">' + md + '/' + m.lessons.length + '</span></div>' +
+      '<p class="mgoal">' + m.goal + '</p>' +
+      '<ul class="lessons">' + m.lessons.map(l =>
+        '<li class="' + l.status + '"><span class="dot"></span>' +
+        '<span class="lz"><span class="lid">' + l.id + '</span>' +
+        '<span class="ltitle">' + l.title + '</span>' +
+        (l.note ? '<div class="lnote">' + l.note + '</div>' : '') +
+        '</span><span class="pill">' + STATUS[l.status] + '</span></li>'
+      ).join("") + '</ul>';
+    host.appendChild(el);
+  }
+})();
+
+/* ---------- tab switching ---------- */
+(function tabs(){
+  const btns = document.querySelectorAll(".tabbtn");
+  btns.forEach(btn => btn.addEventListener("click", () => {
+    btns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".tabpanel").forEach(p => p.classList.remove("active"));
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  }));
+})();
+</script>
+</body>
+</html>

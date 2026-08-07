@@ -1,0 +1,13 @@
+# Reference photos are copyrighted — they stay local, always.
+references/*
+!references/README.md
+
+# Krita autosaves & backups
+*.kra~
+*.kra-autosave.kra
+*~
+
+# OS noise
+.directory
+Thumbs.db
+.DS_Store

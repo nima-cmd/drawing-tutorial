@@ -27,6 +27,13 @@ credits the sources each lesson stands on.
 - Favor **long-term skill over a nice-looking result today** (no tracing shortcuts, no
   fixing it for them).
 
+## Session hygiene (XFCE drawing sessions)
+
+Two leftovers autostart in **both** sessions and only make sense in XFCE — they should be
+session-gated: `~/.local/bin/tablet-setup.sh` (xrandr with NVIDIA X11 output names + the
+`xsetwacom` pad setup; fails on every COSMIC boot) and `tablet-tool/src/detect.py` (reads the
+pad, fires `xdotool` — a no-op under Wayland). Neither breaks anything; both are noise.
+
 ## The check-in loop
 
 1. User works a lesson, saves drawings to `progress/milestone-N/` as
@@ -72,22 +79,33 @@ art (no actual Frieren artwork).
 
 - **OS:** Pop!_OS 24.04, NVIDIA RTX 3070. Two sessions at the greeter: **COSMIC (Wayland)**
   and **XFCE (X11)**.
-- **We work in COSMIC.** (Decided 2026-08-07.) An older note said COSMIC "does not route pen
-  input" — **that is no longer true** and should not be repeated. Verified in a live COSMIC
-  session on 2026-08-07:
-  - `cosmic-comp` implements `zwp_tablet_manager_v2` (+ pad/ring/strip/dial).
-  - XWayland exposes the pen with **Abs Pressure (0–65535)** and **Abs Tilt X/Y**, so the
-    Krita flatpak (which has only the `x11` socket → runs on XWayland) gets pen, pressure,
-    and tilt.
-- **What COSMIC still does NOT give us:**
-  - `xsetwacom` refuses to run under Wayland — so the whole X11 config layer (pressure
-    curve, pen→monitor mapping, button mapping) is unavailable. Use **Krita's own** tablet
-    pressure curve instead (Settings ▸ Configure Krita ▸ Tablet).
-  - The **pad (8 express keys + dial) is not forwarded to X11 apps** — XWayland proxies only
-    stylus/eraser/cursor. Shortcuts need the uinput app below.
-  - **No tablet UI in COSMIC Settings yet** (no tablet keys in
-    `~/.config/cosmic/com.system76.CosmicComp/v1/`). With **4 connected outputs**, pen→
-    monitor mapping is the one genuinely unsolved piece — needs an empirical test.
+- **DRAW IN XFCE/X11. The pen cannot draw in COSMIC.** (Settled empirically 2026-08-07 after
+  a wrong call earlier the same day — read this whole entry before revisiting it.)
+- **Why the tablet fails in COSMIC — and the trap to avoid.** COSMIC *looks* like it supports
+  the tablet and does not:
+  - `cosmic-comp` advertises `zwp_tablet_manager_v2` (+ pad/ring/strip/dial), and XWayland
+    duly creates `xwayland-tablet stylus/eraser/cursor` proxies carrying **Abs Pressure
+    (0–65535)** and **Abs Tilt X/Y**. **This proves nothing.** Those objects appear when a
+    tablet is *advertised*, not when events are *delivered*.
+  - Measured reality, single self-validating 45s window (counts pen events and cursor
+    movement together, so an idle pen can't fake a pass): **36,859 pen events, 8,210
+    pressure samples, cursor moved 0 times**, while `cosmic-comp` held
+    `/dev/input/event4` open throughout. Hardware perfect, compositor inert.
+  - Test hygiene that mattered: an earlier run showed "0 cursor movement" only because the
+    user had stepped away. **Always measure input and output in the same window** — a null
+    result is meaningless unless you can prove the input was live.
+  - Upstream confirms it: [cosmic-comp#313](https://github.com/pop-os/cosmic-comp/issues/313)
+    (drawing-tablet support, open and unimplemented since Feb 2024) and
+    [cosmic-epoch#2826](https://github.com/pop-os/cosmic-epoch/issues/2826). A tablet UI is
+    targeted at **COSMIC epoch 2**. OpenTabletDriver's absolute mode can recover cursor
+    movement but **still loses pressure**, so it does not help us.
+  - **Never re-derive "COSMIC supports tablets" from protocol strings or `xinput` output.**
+    The only valid test is: move the pen and see whether the cursor moves.
+- **XFCE/X11 is fully working** and stays the drawing session: `xsetwacom`, the pressure
+  curve, pen→monitor mapping, and the pad's 8 express keys all function there.
+  (`xsetwacom` refuses to run under Wayland at all.)
+- **Displays:** 2 active — DP-3 2560×1440 at +0+0 and DP-1 3440×1440 at +2560+0 (6000×1440
+  desktop) under COSMIC. Under XFCE/X11 the same outputs use NVIDIA names (`DP-4`, `DP-0`).
 - **The shortcut path that works here (verified 2026-08-07, no root needed):** read the pad
   with `evdev` (`UGTABLET Deco Pro MW Pad`, `/dev/input/event24`, 8 keys + `EV_REL` dial) and
   send keystrokes through a **`uinput` virtual keyboard** — `/dev/uinput` is `crw-rw-rw-`, and

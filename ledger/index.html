@@ -123,6 +123,15 @@
   .current .pill{background:var(--current);color:#1a1206}
   .done .pill{background:color-mix(in srgb,var(--done) 20%,transparent);color:var(--done)}
   .todo .pill{background:var(--panel2);color:var(--faint);border:1px solid var(--line)}
+  /* a thread that runs alongside the spine rather than in sequence */
+  .parallel .dot{border-color:var(--accent);
+    background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 30%,transparent),
+      color-mix(in srgb,var(--accent) 30%,transparent) 3px,transparent 3px,transparent 6px)}
+  .parallel .pill{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+  /* gated on something earlier */
+  .locked{opacity:.62}
+  .locked .dot{border-style:dashed}
+  .locked .pill{background:var(--panel2);color:var(--faint);border:1px solid var(--line)}
   footer{color:var(--faint);font-size:12px;margin-top:34px;text-align:center;line-height:1.7}
   code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;
     padding:1px 5px;font-size:12.5px}
@@ -463,7 +472,8 @@ const LEDGER = {
   document.getElementById("barlabel").textContent =
     done + " of " + all.length + " lessons complete (" + pct + "%)";
 
-  const STATUS = { done:"Done", current:"Now", todo:"To do" };
+  const STATUS = { done:"Done", current:"Now", todo:"To do",
+                   parallel:"Parallel", locked:"Locked" };
   const host = document.getElementById("milestones");
   for (const m of LEDGER.milestones){
     const md = m.lessons.filter(l => l.status === "done").length;

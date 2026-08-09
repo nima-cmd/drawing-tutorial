@@ -69,6 +69,18 @@ session-gated: `~/.local/bin/tablet-setup.sh` (xrandr with NVIDIA X11 output nam
 `xsetwacom` pad setup; fails on every COSMIC boot) and `tablet-tool/src/detect.py` (reads the
 pad, fires `xdotool` — a no-op under Wayland). Neither breaks anything; both are noise.
 
+## Keeping Nima on track (he asked for this, 2026-08-09)
+
+**`ROADMAP.md` is the cross-project running order.** Read it at the start of a session and
+**say what the current focus is.** Nima has five learning repos open and asked to be kept
+focused and told which project to work on when — so:
+
+- If a session drifts to a repo that isn't the current focus, **name it out loud** rather than
+  quietly following along. Not a lecture; one line is enough.
+- A stage is finished when its "done when" is true, not when it feels done. Say so plainly.
+- When a stage completes, move the ▶ NOW marker in `ROADMAP.md` and update its table.
+- The parked list is parked on purpose. Don't volunteer that work.
+
 ## The reusable pattern
 
 The ledger/review/overlay workflow is written up portably in **`LEDGER-PATTERN.md`** — this

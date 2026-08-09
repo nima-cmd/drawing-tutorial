@@ -200,4 +200,24 @@ references/        reference photos — GITIGNORED, local only
 
 `🎯 Goal / 🧠 New idea(s) / 👀 See it / ✏️ Your turn (+Hints) / ✅ Done when` — one idea per
 lesson, drills the user can verify, at least one "**Your call**" craft decision per milestone.
-Current lesson: **0.1**.
+**The ledger's `now` field is the authority on which lesson is current — read it, don't
+trust a number written here.** (0.1 is done; 0.2 is current as of 2026-08-07.)
+
+## Parked — pick these up when relevant, none are blocking
+
+- **Grimoire chapters** are stubs in `jessica-henwick-character-study`, `2D-animation-tutorial`,
+  `MuseScore-tutorial` and `first-game-frieren-rpg`. **Don't batch-backfill them** — a chapter
+  gets written when a lesson is finished, capturing the questions actually asked. That's the
+  design; a stub is the correct state mid-flight.
+- **`CLAUDE.md` is missing** in those same four repos. Worth writing the next time work happens
+  in one of them — ~15 minutes each, using `LEDGER-PATTERN.md`'s adoption checklist.
+- **`tablet-tool` is on branch `claude/repo-review-ln9o0f`**, ~29 commits ahead of `main`,
+  carrying lessons 4.1–4.2. Needs merging at some point. It's on lesson 4.3 (a Tkinter GUI) and
+  **`python3-tk` is not installed** — `sudo apt install python3-tk` is the blocker there.
+- **COSMIC tablet retest.** `jessica-henwick-character-study`'s T6-01 documents a *working*
+  COSMIC setup — XP-Pen vendor driver running (its autostart is currently `Hidden=true`) plus
+  the app forced to XWayland (`flatpak override --user --nosocket=wayland <app>`). That stack
+  was never running during the tests that concluded "COSMIC can't draw," so **that conclusion is
+  unproven, not established.** Retest properly before acting on either answer. Note the vendor
+  driver is right for COSMIC and wrong for XFCE — `tablet-tool` says keep it disabled, and both
+  are correct for their own session.

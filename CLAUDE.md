@@ -40,9 +40,19 @@ unreachable (sign-ins don't persist), and anything expecting a session bus misbe
 `light-locker` core-dumped repeatedly from this ("session_id is not set", then a trap in
 libglib). It also explains the wall of D-Bus errors from launching `claude-desktop` bare.
 
-**Fix in place:** `~/.config/xfce4/xinitrc` repairs the bus address if it's empty or
-`disabled:`, pushes it into `systemd --user` and the D-Bus activation environment, then
-`exec`s the stock `/etc/xdg/xfce4/xinitrc`. Delete that file to undo.
+The same bypass has a second consequence: **`graphical-session.target` is never reached**, so
+`xdg-desktop-autostart.target` (dependency-only, refuses manual start) never activates and the
+`~/.config/autostart` entries — including tablet-setup and tablet-tool — silently never run.
+
+**Fix in place:** `~/.config/xfce4/xinitrc` (1) repairs the bus address if it's empty or
+`disabled:`, (2) pushes it into `systemd --user` and the D-Bus activation environment,
+(3) backgrounds `~/.local/bin/tablet-session-start.sh`, then (4) `exec`s the stock
+`/etc/xdg/xfce4/xinitrc`. Delete that file to undo everything.
+
+`tablet-session-start.sh` waits for the pen, runs `tablet-setup.sh`, applies the monitor
+mapping and pressure curve via **tablet-tool's own `map_pen.py` / `pressure.py` and
+`src/config.json`**, then starts `detect.py` for the express keys. Use that script — don't
+hand-roll `xsetwacom`/`xinput` calls; tablet-tool is the tool for this.
 
 ## The tablet's mouse mode (why "cursor OR pressure" was never a compositor problem)
 

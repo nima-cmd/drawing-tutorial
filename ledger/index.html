@@ -58,6 +58,52 @@
   ul.lessons{list-style:none;margin:0;padding:0}
   ul.lessons li{display:flex;align-items:flex-start;gap:11px;padding:8px 10px;border-radius:9px}
   ul.lessons li.current{background:color-mix(in srgb,var(--current) 12%,transparent)}
+  ul.lessons li.hasreview{cursor:pointer}
+  ul.lessons li.hasreview:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  .chev{flex:0 0 auto;color:var(--accent);font-size:12px;margin-top:3px;
+    transition:transform .18s ease;font-weight:700}
+  .chev.open{transform:rotate(90deg)}
+
+  /* ---------- lesson detail panel (the reviewable record) ---------- */
+  .detail{margin:2px 0 14px;padding:18px 20px;border:1px solid var(--line);
+    border-left:3px solid var(--accent);border-radius:0 12px 12px 0;background:var(--panel2)}
+  .detail h4{margin:0 0 3px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--accent)}
+  .detail .when{color:var(--faint);font-size:12px;margin:0 0 16px}
+  .detail h5{margin:20px 0 8px;font-size:13.5px;color:var(--ink);
+    border-bottom:1px solid var(--line);padding-bottom:5px}
+  .detail p,.detail li{font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .detail ul{margin:6px 0;padding-left:20px}
+  .detail b{color:var(--ink)}
+  .caveat{background:color-mix(in srgb,var(--current) 13%,transparent);
+    border:1px solid color-mix(in srgb,var(--current) 45%,var(--line));
+    border-radius:9px;padding:12px 15px;margin:0 0 16px}
+  .caveat .ct{color:var(--current);font-weight:700;font-size:12px;letter-spacing:.05em;
+    text-transform:uppercase;display:block;margin-bottom:5px}
+  .caveat p{margin:0;font-size:13px}
+  .fix{background:color-mix(in srgb,var(--accent) 12%,transparent);
+    border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));
+    border-radius:9px;padding:13px 16px;margin:8px 0}
+  .fix p{margin:0 0 8px}.fix p:last-child{margin:0}
+  table.meas{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+  table.meas th{text-align:left;color:var(--faint);font-weight:600;font-size:11.5px;
+    letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-bottom:1px solid var(--line)}
+  table.meas td{padding:7px 8px;border-bottom:1px solid var(--line);color:var(--muted)}
+  table.meas td.v{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+  .ok{color:var(--done);font-weight:700}.no{color:var(--accent);font-weight:700}
+
+  /* ---------- image + annotation overlay ---------- */
+  .canvasbox{position:relative;margin:10px 0 6px;border:1px solid var(--line);
+    border-radius:9px;overflow:hidden;background:#fff;line-height:0}
+  .canvasbox img{width:100%;display:block}
+  .canvasbox img.ovl{position:absolute;inset:0;opacity:0;transition:opacity .2s ease}
+  .canvasbox.show img.ovl{opacity:1}
+  .ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .tgl{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font:600 12px/1 inherit;padding:7px 13px;border-radius:99px;cursor:pointer}
+  .tgl:hover{color:var(--ink)}
+  .tgl.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .fnote{color:var(--faint);font-size:11.5px;font-style:italic}
   .dot{flex:0 0 auto;width:18px;height:18px;border-radius:50%;margin-top:2px;
     border:2px solid var(--todo);position:relative}
   .done .dot{background:var(--done);border-color:var(--done)}
@@ -299,7 +345,39 @@ const LEDGER = {
       goal:"Open the atelier — the check-in loop, the reference protocol, the warmup ritual, the practice canvas.",
       lessons:[
         { id:"0.1", title:"How this works — the draw → check-in → grimoire loop", status:"done",
-          note:"Before-portrait banked — full write-up in progress/milestone-0/0.1-review.md. Eye spacing is the carried-forward fix (0.3 eye-widths apart, should be 1.0). Baseline partly contaminated: the eye-line rule was stated before drawing, so that result doesn't count." },
+          note:"Before-portrait banked. Carried-forward fix: eye spacing.",
+          work:{ folder:"milestone-0", image:"0.1-before-portrait.png", overlay:"0.1-notes.svg",
+                 caption:"Drawn from memory, no reference, in Krita. The baseline the whole journey is measured against." },
+          review:{
+            date:"2026-08-07",
+            caveat:"This baseline is partly contaminated, and it's my fault. While teaching the lesson I said out loud that \"real eyes sit at the halfway line of the head\" — then congratulated you for putting them there. You had the answer before the pencil moved, so the eye-line result below does NOT count and must be excluded from the 4.4 before/after comparison. Everything else was never mentioned beforehand and stands as real data.",
+            measures:[
+              { what:"Eye line (crown → chin)", got:"~44–46%", target:"50%", ok:null,
+                note:"contaminated — see above" },
+              { what:"Gap between the eyes", got:"~0.3 eye-widths", target:"1.0", ok:false,
+                note:"the dominant error" },
+              { what:"Face width", got:"~3.3 eye-widths", target:"~5", ok:false,
+                note:"eyes oversized for the skull" },
+              { what:"Mouth line (nose-base → chin)", got:"~29%", target:"~33%", ok:true,
+                note:"unprompted — genuinely yours" },
+              { what:"Ears", got:"absent", target:"—", ok:false, note:"omission noted" }
+            ],
+            working:[
+              "<b>Mouth placement (~29%)</b> is a real, unprompted result — that rule was never mentioned before you drew.",
+              "<b>Line quality.</b> Single committed strokes, very little scratchy re-drawing. Hesitant hairy line is a habit that takes months to unlearn and you don't have it.",
+              "<b>Hair has mass</b> and sits off the skull on the right rather than being drawn as strands glued to the head — the instinct Lesson 2.7 formalises."
+            ],
+            fix:{
+              title:"Eye spacing",
+              body:"The head is about <b>five eyes wide</b>, which puts <b>one full eye-width between the two eyes</b>. Yours are about <b>0.3</b> of an eye-width apart, on a face only <b>3.3</b> eye-widths wide. So the eyes are both too large for the skull and crowded toward the centre line — which is why the features cluster centrally and leave wide empty cheeks either side. This is the signature of drawing from symbols: the brain stores eyes as a <i>pair</i> and sets them down side by side. It returns as <b>pass 3</b> of the five-pass likeness method in M3.",
+              drill:"<b>Drill (5 min):</b> redraw the same face, but before any feature goes down, tick five equal marks across the head's width and put an eye in slots 2 and 4 only. Slots 1, 3 and 5 stay empty. It will feel too wide. Photograph it beside this one and judge which reads more like a person."
+            },
+            forward:[
+              "Eye spacing → rechecked at <b>1.1</b> (symbols vs seeing) and formally at <b>2.4</b> (eyes &amp; brows).",
+              "Ears → <b>2.5</b> (the four-mark formula and the brow/nose-base placement rule).",
+              "Re-run this exact prompt at <b>4.4</b> for the after-portrait — comparing everything <i>except</i> the eye-line claim."
+            ]
+          }},
         { id:"0.2", title:"References done right — gathering the crew", status:"current" },
         { id:"0.3", title:"The warmup ritual (and the 50% rule)", status:"todo" },
         { id:"0.4", title:"The practice canvas — Krita template and export path", status:"todo" },
@@ -397,15 +475,87 @@ const LEDGER = {
       '<h2 class="mtitle">' + m.title + '</h2>' +
       '<span class="mcount">' + md + '/' + m.lessons.length + '</span></div>' +
       '<p class="mgoal">' + m.goal + '</p>' +
-      '<ul class="lessons">' + m.lessons.map(l =>
-        '<li class="' + l.status + '"><span class="dot"></span>' +
-        '<span class="lz"><span class="lid">' + l.id + '</span>' +
-        '<span class="ltitle">' + l.title + '</span>' +
-        (l.note ? '<div class="lnote">' + l.note + '</div>' : '') +
-        '</span><span class="pill">' + STATUS[l.status] + '</span></li>'
-      ).join("") + '</ul>';
+      '<ul class="lessons">' + m.lessons.map(l => {
+        const has = !!(l.review || l.work);
+        return '<li class="' + l.status + (has ? ' hasreview' : '') + '"' +
+          (has ? ' data-lesson="' + l.id + '"' : '') + '>' +
+          '<span class="dot"></span>' +
+          '<span class="lz"><span class="lid">' + l.id + '</span>' +
+          '<span class="ltitle">' + l.title + '</span>' +
+          (l.note ? '<div class="lnote">' + l.note + '</div>' : '') +
+          '</span>' +
+          (has ? '<span class="chev">&#9656;</span>' : '') +
+          '<span class="pill">' + STATUS[l.status] + '</span></li>' +
+          (has ? '<li class="detailrow" data-for="' + l.id + '" style="display:none;padding:0">' +
+                 renderDetail(l) + '</li>' : '');
+      }).join("") + '</ul>';
     host.appendChild(el);
   }
+
+  /* ---- the reviewable record for one lesson ---- */
+  function renderDetail(l){
+    const r = l.review, w = l.work;
+    let h = '<div class="detail" style="flex:1 1 auto">';
+    h += '<h4>Review — Lesson ' + l.id + '</h4>';
+    h += '<p class="when">' + (r && r.date ? 'reviewed ' + r.date : 'work in progress') + '</p>';
+
+    if (w && w.image){
+      const base = '../progress/' + w.folder + '/';
+      h += '<div class="ctrls">' +
+           (w.overlay ? '<button class="tgl" data-ovl="' + l.id + '">Show Claude\'s measurements</button>' : '') +
+           '<a class="tgl" href="' + base + w.image + '" target="_blank">Open full size</a>' +
+           '</div>';
+      h += '<div class="canvasbox" id="cv-' + l.id + '">' +
+           '<img src="' + base + w.image + '" alt="lesson ' + l.id + '">' +
+           (w.overlay ? '<img class="ovl" src="' + base + w.overlay + '" alt="annotations">' : '') +
+           '</div>';
+      if (w.caption) h += '<p class="fnote">' + w.caption + '</p>';
+    }
+
+    if (r && r.caveat)
+      h += '<div class="caveat"><span class="ct">⚠ Baseline integrity</span><p>' + r.caveat + '</p></div>';
+
+    if (r && r.measures && r.measures.length){
+      h += '<h5>Measurements</h5><table class="meas"><tr><th>What</th><th>Yours</th><th>Target</th><th>Note</th></tr>';
+      for (const m of r.measures){
+        const mark = m.ok === true ? '<span class="ok">✓</span> ' : m.ok === false ? '<span class="no">✗</span> ' : '';
+        h += '<tr><td>' + m.what + '</td><td class="v">' + m.got + '</td><td class="v">' + m.target +
+             '</td><td>' + mark + (m.note || '') + '</td></tr>';
+      }
+      h += '</table>';
+    }
+
+    if (r && r.working && r.working.length)
+      h += '<h5>What&rsquo;s working</h5><ul>' + r.working.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+
+    if (r && r.fix){
+      h += '<h5>The one fix — ' + r.fix.title + '</h5><div class="fix"><p>' + r.fix.body + '</p>' +
+           (r.fix.drill ? '<p>' + r.fix.drill + '</p>' : '') + '</div>';
+    }
+
+    if (r && r.forward && r.forward.length)
+      h += '<h5>Carried forward</h5><ul>' + r.forward.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+
+    return h + '</div>';
+  }
+
+  /* ---- expand / collapse + overlay toggle ---- */
+  document.addEventListener('click', function(ev){
+    const tgl = ev.target.closest('.tgl[data-ovl]');
+    if (tgl){
+      const box = document.getElementById('cv-' + tgl.dataset.ovl);
+      const on = box.classList.toggle('show');
+      tgl.classList.toggle('on', on);
+      tgl.textContent = on ? "Hide Claude's measurements" : "Show Claude's measurements";
+      return;
+    }
+    const li = ev.target.closest('li.hasreview');
+    if (!li) return;
+    const row = document.querySelector('li.detailrow[data-for="' + li.dataset.lesson + '"]');
+    const open = row.style.display === 'none';
+    row.style.display = open ? 'flex' : 'none';
+    li.querySelector('.chev').classList.toggle('open', open);
+  });
 })();
 
 /* ---------- tab switching ---------- */

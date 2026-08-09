@@ -34,21 +34,64 @@ session-gated: `~/.local/bin/tablet-setup.sh` (xrandr with NVIDIA X11 output nam
 `xsetwacom` pad setup; fails on every COSMIC boot) and `tablet-tool/src/detect.py` (reads the
 pad, fires `xdotool` — a no-op under Wayland). Neither breaks anything; both are noise.
 
+## Where things live (the division Nima asked for, 2026-08-07)
+
+- **`ledger/index.html` = Nima's record.** Everything he should be able to re-read — reviews,
+  measurements, his drawing, the annotations — lives in the `LEDGER` block and renders when he
+  clicks a lesson. **Chat evaporates; the ledger is the memory.** Never leave a review only in
+  conversation.
+- **`CLAUDE.md` = Claude's record.** Working agreement, conventions, hard-won facts, mistakes
+  not to repeat. Things *Claude* must carry between sessions.
+- **No separate review `.md` files** — they duplicate the ledger and drift. Tried on 0.1,
+  removed.
+
+## Writing a review (the per-lesson record)
+
+Add `work` and `review` to that lesson's object in the `LEDGER` block. Rendering is automatic;
+`review` may be omitted while a lesson is still in progress.
+
+```js
+{ id:"0.1", title:"…", status:"done",
+  note:"one line — shows collapsed",
+  work:{ folder:"milestone-0", image:"0.1-before-portrait.png",
+         overlay:"0.1-notes.svg", caption:"how it was drawn" },
+  review:{ date:"2026-08-07",
+    caveat:"optional — only when a result is compromised",
+    measures:[{ what:"…", got:"…", target:"…", ok:true|false|null, note:"…" }],
+    working:["at least one thing that genuinely improved — HTML allowed"],
+    fix:{ title:"…", body:"…", drill:"…" },     // exactly ONE fix, never a list
+    forward:["issue → the lesson id where it gets rechecked"] }}
+```
+
+Then bump `now` / `updated`, flip statuses, and add anything newly taught to the **Grimoire**.
+
+## Annotation overlays (`N.M-notes.svg`)
+
+Written by Claude next to the drawing, same pixel dimensions as the image, transparent
+background; the ledger layers it over the drawing behind a toggle, and Krita imports it via
+`Layer ▸ Import/Export ▸ Import Layer…`. **SVG, not PNG** — plain text, so it diffs in git and
+needs no image library (this box has no Pillow/ImageMagick).
+
+- Convention: **blue** = neutral reference geometry, **green** = where it should land,
+  **orange** = where it actually landed.
+- **Only measurement marks — never drawn features or "the correct stroke."** Rules, boxes,
+  brackets, arrows, labels: yes. An inked jawline showing how it should look: no — that is an
+  answer key, it invites tracing, and it breaks the working agreement. *Show where and by how
+  much; never show the answer.*
+- **Never write into the user's `.kra`.** Layer data is Krita's tiled LZF format, not PNG;
+  editing it risks destroying the only copy of their work. Separate overlay file, always.
+
 ## Reviews & baselines (learned the hard way, 0.1)
 
-- **Every review gets written to disk**, not just spoken in chat: `progress/milestone-N/
-  N.M-review.md`, next to the drawing it reviews. Chat evaporates; the review file is what the
-  user re-reads before the next attempt and what later milestones compare against. Include the
-  measurements as a table, what's working, the ONE fix, omissions, and a "carried forward" list
-  naming the lessons where each issue gets rechecked. The ledger `note:` stays one line and
-  points at the file.
 - **Never state the measurement a diagnostic drawing is testing, before it's drawn.** In 0.1
   Claude said "eyes sit at the halfway line" while teaching, then praised the user for putting
   them at halfway — a worthless result, and the user caught it. For any baseline/diagnostic
   drawing, give the *task* and the *motivation*, never the target number. Rules are taught
   **in the review**, after the evidence exists.
-- **If a result is contaminated, say so in the review file** and exclude it from later
-  before/after comparisons. An honest partial baseline beats a flattering fake one.
+- **If a result is contaminated, say so** in the review's `caveat` field and exclude it from
+  later before/after comparisons. An honest partial baseline beats a flattering fake one.
+- **Lead with measurements, not praise** (Nima's call): the table first, commentary after.
+  Every conclusion should trace to a number that's on the page.
 
 ## The check-in loop
 

@@ -11,3 +11,7 @@ references/*
 .directory
 Thumbs.db
 .DS_Store
+
+# Krita backup files
+*.png~
+*.kra~

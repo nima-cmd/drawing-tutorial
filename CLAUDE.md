@@ -34,6 +34,22 @@ session-gated: `~/.local/bin/tablet-setup.sh` (xrandr with NVIDIA X11 output nam
 `xsetwacom` pad setup; fails on every COSMIC boot) and `tablet-tool/src/detect.py` (reads the
 pad, fires `xdotool` — a no-op under Wayland). Neither breaks anything; both are noise.
 
+## Reviews & baselines (learned the hard way, 0.1)
+
+- **Every review gets written to disk**, not just spoken in chat: `progress/milestone-N/
+  N.M-review.md`, next to the drawing it reviews. Chat evaporates; the review file is what the
+  user re-reads before the next attempt and what later milestones compare against. Include the
+  measurements as a table, what's working, the ONE fix, omissions, and a "carried forward" list
+  naming the lessons where each issue gets rechecked. The ledger `note:` stays one line and
+  points at the file.
+- **Never state the measurement a diagnostic drawing is testing, before it's drawn.** In 0.1
+  Claude said "eyes sit at the halfway line" while teaching, then praised the user for putting
+  them at halfway — a worthless result, and the user caught it. For any baseline/diagnostic
+  drawing, give the *task* and the *motivation*, never the target number. Rules are taught
+  **in the review**, after the evidence exists.
+- **If a result is contaminated, say so in the review file** and exclude it from later
+  before/after comparisons. An honest partial baseline beats a flattering fake one.
+
 ## The check-in loop
 
 1. User works a lesson, saves drawings to `progress/milestone-N/` as

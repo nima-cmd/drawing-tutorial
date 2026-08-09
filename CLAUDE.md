@@ -34,6 +34,12 @@ session-gated: `~/.local/bin/tablet-setup.sh` (xrandr with NVIDIA X11 output nam
 `xsetwacom` pad setup; fails on every COSMIC boot) and `tablet-tool/src/detect.py` (reads the
 pad, fires `xdotool` — a no-op under Wayland). Neither breaks anything; both are noise.
 
+## The reusable pattern
+
+The ledger/review/overlay workflow is written up portably in **`LEDGER-PATTERN.md`** — this
+repo is its reference implementation, and the other tutorial repos are meant to adopt it.
+When the workflow changes here, update that file too.
+
 ## Where things live (the division Nima asked for, 2026-08-07)
 
 - **`ledger/index.html` = Nima's record.** Everything he should be able to re-read — reviews,

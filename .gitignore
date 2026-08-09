@@ -12,6 +12,9 @@ references/*
 Thumbs.db
 .DS_Store
 
-# Krita backup files
+# Krita working files — large, and not the record. The exported PNG is the
+# artifact Claude reviews; the .svg overlay is the annotation. Keep .kra local.
+# Force-add the few worth preserving editable:  git add -f <file>.kra
+#   (e.g. the 4.4 capstone, the 6.2 model sheet, the 6.3 expression sheet)
+*.kra
 *.png~
-*.kra~

@@ -27,6 +27,31 @@ credits the sources each lesson stands on.
 - Favor **long-term skill over a nice-looking result today** (no tracing shortcuts, no
   fixing it for them).
 
+## XFCE session bootstrap (root cause found 2026-08-09 — do not re-diagnose)
+
+`cosmic-greeter` launches XFCE by running **`startxfce4` directly**, which execs
+`~/.config/xfce4/xinitrc` and **never goes through `/etc/X11/Xsession`**. The entire
+`Xsession.d` chain is therefore skipped — including `20dbus_xdg-runtime` (which normally sets
+`DBUS_SESSION_BUS_ADDRESS`) and `~/.xsessionrc` (which already contained a fix that was never
+being sourced).
+
+Symptom: `DBUS_SESSION_BUS_ADDRESS="disabled:"` across the whole XFCE session → the keyring is
+unreachable (sign-ins don't persist), and anything expecting a session bus misbehaves.
+`light-locker` core-dumped repeatedly from this ("session_id is not set", then a trap in
+libglib). It also explains the wall of D-Bus errors from launching `claude-desktop` bare.
+
+**Fix in place:** `~/.config/xfce4/xinitrc` repairs the bus address if it's empty or
+`disabled:`, pushes it into `systemd --user` and the D-Bus activation environment, then
+`exec`s the stock `/etc/xdg/xfce4/xinitrc`. Delete that file to undo.
+
+## The tablet's mouse mode (why "cursor OR pressure" was never a compositor problem)
+
+The XP-Pen driver's **mouse mode physically re-enumerates the tablet**: with it ON the device
+appears only as `UGTABLET Deco Pro MW Mouse` with **no pressure axis at all** — the `Pen`
+device disappears. So "cursor or pressure, never both" under COSMIC is not the compositor
+choosing; in mouse mode there is no pressure to route. **Drawing needs mouse mode OFF.** If the
+pen device is missing, unplug/replug the dongle or toggle mouse mode off in the driver UI.
+
 ## Session hygiene (XFCE drawing sessions)
 
 Two leftovers autostart in **both** sessions and only make sense in XFCE — they should be
@@ -214,10 +239,11 @@ trust a number written here.** (0.1 is done; 0.2 is current as of 2026-08-07.)
 - **`tablet-tool` is on branch `claude/repo-review-ln9o0f`**, ~29 commits ahead of `main`,
   carrying lessons 4.1–4.2. Needs merging at some point. It's on lesson 4.3 (a Tkinter GUI) and
   **`python3-tk` is not installed** — `sudo apt install python3-tk` is the blocker there.
-- **COSMIC tablet retest.** `jessica-henwick-character-study`'s T6-01 documents a *working*
-  COSMIC setup — XP-Pen vendor driver running (its autostart is currently `Hidden=true`) plus
-  the app forced to XWayland (`flatpak override --user --nosocket=wayland <app>`). That stack
-  was never running during the tests that concluded "COSMIC can't draw," so **that conclusion is
-  unproven, not established.** Retest properly before acting on either answer. Note the vendor
-  driver is right for COSMIC and wrong for XFCE — `tablet-tool` says keep it disabled, and both
-  are correct for their own session.
+- ~~COSMIC tablet retest~~ — **done 2026-08-09, and COSMIC is definitively out for drawing.**
+  Tested with the full documented stack running (XP-Pen vendor driver started, Krita confirmed
+  x11-socket-only i.e. XWayland): pen mode gave 14,368 events and 3,294 pressure samples to the
+  kernel while the cursor moved **0** times, and Krita produced no stroke at all. With mouse
+  mode ON the cursor works but the pressure axis ceases to exist (see above). Both halves are
+  now explained by mechanism, not inference. **Drawing happens in XFCE.** Don't reopen this
+  without new upstream news ([cosmic-comp#313](https://github.com/pop-os/cosmic-comp/issues/313)
+  is still open).

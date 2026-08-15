@@ -258,9 +258,9 @@ trust a number written here.** (0.1 is done; 0.2 is current as of 2026-08-07.)
   design; a stub is the correct state mid-flight.
 - **`CLAUDE.md` is missing** in those same four repos. Worth writing the next time work happens
   in one of them — ~15 minutes each, using `LEDGER-PATTERN.md`'s adoption checklist.
-- **`tablet-tool` is on branch `claude/repo-review-ln9o0f`**, ~29 commits ahead of `main`,
-  carrying lessons 4.1–4.2. Needs merging at some point. It's on lesson 4.3 (a Tkinter GUI) and
-  **`python3-tk` is not installed** — `sudo apt install python3-tk` is the blocker there.
+- ~~`tablet-tool` branch merge~~ — **done 2026-08-14: all 26 lessons complete**, branch merged
+  to `main` (`836a0da`). Tablet-tool is finished; the roadmap's ▶ NOW moved to
+  `2D-animation-tutorial` T2-01→02.
 - ~~COSMIC tablet retest~~ — **done 2026-08-09, and COSMIC is definitively out for drawing.**
   Tested with the full documented stack running (XP-Pen vendor driver started, Krita confirmed
   x11-socket-only i.e. XWayland): pen mode gave 14,368 events and 3,294 pressure samples to the

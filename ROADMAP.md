@@ -1,8 +1,21 @@
-# Roadmap — what to work on, and when
+# Roadmap — SUPERSEDED
+
+> **⚠️ This file has been promoted to `~/Projects/nima-cmd-work/SYLLABUS.md` (2026-08-25).**
+> That is now the single source of truth: it carries this running order plus the Code and Music
+> threads, the convergence map, the retention-check protocol, the final exam, and the capstone.
+> **`ACTIVE STAGES` is maintained there, not here.**
+>
+> Why it moved: this file's own instruction — *"read this at the start of any session… if the
+> session drifts to a project that isn't the current focus, say so"* — never fired for months,
+> because it lived in one repo while work was happening in the others. The syllabus now lives in
+> the hub (the only repo *about* all of them) and is pointed at from the global `CLAUDE.md`, so
+> it loads in every session everywhere.
+>
+> The content below is kept for its reasoning, which the syllabus cites rather than repeats.
+
+---
 
 *Cross-project running order for Nima's five learning repos. Set 2026-08-09.*
-*Claude: read this at the start of any session and name the current focus. Nima asked to be
-kept on track — if the session drifts to a project that isn't the current focus, say so.*
 
 ---
 
